@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nocturnalnomad",
+  "name": "snake-game",
   "compatibility_date": "2026-12-01",
   "build": { "command": "node scripts/build.mjs" },
   "assets": {
