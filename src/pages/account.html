@@ -1,0 +1,25 @@
+---
+title: Your account
+nav: account
+description: Your Nocturnal Nomad account and orders.
+scripts: account
+---
+<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Account</span>
+    <h1 class="h-display" id="acct-hello">Welcome back.</h1>
+    <p class="lede" id="acct-email"></p>
+    <p style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn" href="/merch">Shop merch</a>
+      <a class="btn pink" href="/admin" id="acct-admin" hidden>Open admin</a>
+      <button class="btn" type="button" data-logout>Sign out</button>
+    </p>
+  </div>
+</section>
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <span class="eyebrow">Orders</span>
+    <h2 class="section-title">Your orders</h2>
+    <div id="orders" class="order-list"><p class="muted">Loading…</p></div>
+  </div>
+</section>

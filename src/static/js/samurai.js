@@ -89,6 +89,7 @@ export function startDojo(canvas, ui = {}) {
   const keys = new Set();
   const mouse = { x: 0.5, y: 0.5, inside: false };
   let rain = [], splash = [], petals = [], parts = [], pops = [], scarf = [];
+  let bokeh = [], lanterns = [], flies = [], ripples = [], mist = [];
   let cut = 0, shake = 0, hitstop = 0, lastInput = performance.now(), auto = { t: 0, dir: 1 };
   let running = true, visible = true, raf = 0, last = performance.now(), time = 0, flash = 0;
 
@@ -121,7 +122,7 @@ export function startDojo(canvas, ui = {}) {
         const w = Math.round(rand(5, 11)), h = Math.round(rand(5, Math.min(18, G * 0.45)));
         const win = [];
         for (let yy = 2; yy < h - 1; yy += 2) for (let xx = 2; xx < w - 1; xx += 2)
-          win.push({ x: xx, y: yy, on: Math.random() < 0.35, c: [13, 13, 14, 15][(Math.random() * 4) | 0] });
+          win.push({ x: xx, y: yy, on: Math.random() < 0.55, c: [13, 13, 14, 15][(Math.random() * 4) | 0] });
         sky.push({ x, w, h, win });
         x += w + Math.round(rand(0, 3));
       }
@@ -141,6 +142,16 @@ export function startDojo(canvas, ui = {}) {
 
     grass = Array.from({ length: Math.round(cols * 0.35) }, () => ({ x: Math.round(rand(0, cols)), ch: [",", "'", "\"", ";"][(Math.random() * 4) | 0], ph: rand(0, 6) }));
     rain = Array.from({ length: Math.round(cols * (reduce ? 0.15 : 0.55)) }, () => newDrop(true));
+    const BOKEH = ["255,122,168", "94,242,201", "255,196,120", "140,170,255"];
+    bokeh = Array.from({ length: Math.round(Math.min(34, 10 + W / 60)) }, () => ({
+      x: Math.random() * W, y: Math.random() * H * 0.85, r: rand(18, 90), c: BOKEH[(Math.random() * 4) | 0],
+      a: rand(0.04, 0.13), vx: rand(-6, 6), vy: rand(-4, 2), ph: rand(0, 6), depth: rand(0.2, 1),
+    }));
+    const nl = Math.max(6, Math.min(14, Math.round(W / 120)));
+    lanterns = Array.from({ length: nl }, (_, i) => ({ t: (i + 0.5) / nl, ph: rand(0, 6), c: Math.random() < 0.25 ? "255,122,168" : "255,190,110" }));
+    flies = Array.from({ length: Math.round(W / 70) }, () => ({ x: Math.random() * W, y: 0, base: rand(0.55, 0.95), ph: rand(0, 6), sp: rand(0.3, 0.9) }));
+    mist = Array.from({ length: 4 }, (_, i) => ({ y: 0.55 + i * 0.09, sp: rand(4, 12) * (i % 2 ? 1 : -1), off: rand(0, W), a: rand(0.05, 0.09) }));
+    ripples = [];
     hero.y = G - 1; if (hero.x > cols - 5 || hero.x < 4) hero.x = Math.round(cols * 0.3);
     scarf = Array.from({ length: 7 }, () => ({ x: hero.x * CW, y: (hero.y + 1) * CH - 5 * HCH }));
   }
@@ -312,11 +323,19 @@ export function startDojo(canvas, ui = {}) {
       d.y += d.v * dt; d.x += wind * dt;
       if (d.y >= G) {
         if (Math.random() < 0.5) splash.push({ x: d.x, y: G - 1, life: 0.14 });
+        if (Math.random() < 0.22 && ripples.length < 70) ripples.push({ x: d.x * CW + rand(-30, 30), y: (G + 1.2) * CH + Math.random() * (H - (G + 1.2) * CH), r: 0, life: 1 });
         Object.assign(d, newDrop(false));
       }
       if (d.x < -12) d.x += cols + 20; if (d.x > cols + 12) d.x -= cols + 20;
     }
     splash = splash.filter((s) => (s.life -= dt) > 0);
+    for (const r of ripples) { r.r += dt * 38; r.life -= dt * 0.9; }
+    ripples = ripples.filter((r) => r.life > 0);
+    for (const b of bokeh) {
+      b.x += b.vx * dt; b.y += b.vy * dt + Math.sin(time * 0.4 + b.ph) * 3 * dt;
+      if (b.x < -100) b.x = W + 100; if (b.x > W + 100) b.x = -100;
+      if (b.y < -100) b.y = H * 0.85; if (b.y > H * 0.9) b.y = -80;
+    }
 
     // petals
     if (petals.length < Math.max(6, cols / 14) && Math.random() < dt * 2.2) petals.push({ x: rand(0, cols), y: -1, vx: rand(-3, 3), vy: rand(3, 7), ph: rand(0, 6), ch: ["*", "+", "°", "'"][(Math.random() * 4) | 0] });
@@ -441,15 +460,61 @@ export function startDojo(canvas, ui = {}) {
     if (!ghost) hero.eye = { x: left0 + (L ? 3.5 : 5) * HCW, y: top0 + 2.5 * HCH + bob };
   }
 
+  // string of paper lanterns swaying over the street
+  function this_lanterns(par) {
+    const narrow = W < 700;
+    const y0 = narrow ? H * 0.34 : Math.max(70, H * 0.1), x0 = (narrow ? -0.02 : 0.44) * W - par * 12, x1 = W * 1.02 - par * 12, sag = H * (narrow ? 0.05 : 0.1);
+    const at = (t) => [x0 + (x1 - x0) * t, y0 + Math.sin(Math.PI * t) * sag + Math.sin(time * 0.9 + t * 4) * 3];
+    ctx.strokeStyle = "rgba(200,210,220,0.18)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) { const [x, y] = at(i / 40); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    for (const l of lanterns) {
+      const [x, y] = at(l.t), sway = Math.sin(time * 1.4 + l.ph) * 0.12;
+      const lx = x + Math.sin(sway) * 14, ly = y + 12;
+      const flicker = 0.85 + Math.sin(time * 7 + l.ph * 5) * 0.08;
+      ctx.globalCompositeOperation = "lighter";
+      const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 46);
+      g.addColorStop(0, `rgba(${l.c},${0.45 * flicker})`); g.addColorStop(1, `rgba(${l.c},0)`);
+      ctx.fillStyle = g; ctx.fillRect(lx - 46, ly - 46, 92, 92);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "rgba(200,210,220,0.25)"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lx, ly - 7); ctx.stroke();
+      ctx.fillStyle = `rgba(${l.c},${0.9 * flicker})`;
+      ctx.beginPath(); ctx.ellipse(lx, ly, 6.5, 8.5, sway, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(40,20,20,0.5)"; ctx.fillRect(lx - 4, ly - 9.5, 8, 2); ctx.fillRect(lx - 4, ly + 7.5, 8, 2);
+    }
+  }
+
   // ---------- render ----------
   function render() {
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#040507"; ctx.fillRect(0, 0, W, H);
-    // sky glow
-    const sg = ctx.createRadialGradient(W * 0.72, H * 0.2, 0, W * 0.72, H * 0.2, Math.max(W, H) * 0.55);
-    sg.addColorStop(0, "rgba(94,242,201,0.07)"); sg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+    const par = mouse.inside ? mouse.x - 0.5 : 0;
+    const groundY = (G + 1) * CH;
+    // soft night sky: deep indigo -> teal -> warm horizon haze
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, "#070a1c"); sky.addColorStop(0.45, "#0a1f2a"); sky.addColorStop(0.8, "#1a2333"); sky.addColorStop(1, "#2a1e33");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, groundY);
+    ctx.fillStyle = "#05070c"; ctx.fillRect(0, groundY, W, H - groundY);
+    // moon halo
+    const mxp = W * (W < 700 ? 0.68 : 0.72) - par * 3 * CW, myp = (W < 700 ? G * 0.5 : Math.max(3, G * 0.18)) * CH;
+    const halo = ctx.createRadialGradient(mxp, myp, 0, mxp, myp, Math.max(W, H) * 0.45);
+    halo.addColorStop(0, "rgba(210,255,240,0.22)"); halo.addColorStop(0.15, "rgba(120,220,210,0.10)"); halo.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+    // warm city glow on the horizon
+    const hz = ctx.createLinearGradient(0, groundY - H * 0.28, 0, groundY);
+    hz.addColorStop(0, "rgba(255,110,150,0)"); hz.addColorStop(1, "rgba(255,120,150,0.16)");
+    ctx.fillStyle = hz; ctx.fillRect(0, groundY - H * 0.28, W, H * 0.28);
+    // drifting bokeh
+    ctx.globalCompositeOperation = "lighter";
+    for (const b of bokeh) {
+      const x = b.x - par * 40 * b.depth, y = b.y, a = b.a * (0.75 + 0.25 * Math.sin(time * 0.8 + b.ph));
+      const g = ctx.createRadialGradient(x, y, 0, x, y, b.r);
+      g.addColorStop(0, `rgba(${b.c},${a})`); g.addColorStop(0.6, `rgba(${b.c},${a * 0.5})`); g.addColorStop(1, `rgba(${b.c},0)`);
+      ctx.fillStyle = g; ctx.fillRect(x - b.r, y - b.r, b.r * 2, b.r * 2);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    this_lanterns(par);
     if (shake > 0) ctx.translate(rand(-2, 2) * shake * 6, rand(-2, 2) * shake * 6);
     ctx.font = `400 ${FS}px "JetBrains Mono", monospace`;
     ctx.textBaseline = "top";
@@ -475,9 +540,37 @@ export function startDojo(canvas, ui = {}) {
       drawRow(src, y, Math.max(0, 0.26 - (y - G) * 0.025), Math.sin(y * 1.7 + time * 3) * 0.35);
     }
     ctx.globalAlpha = 1;
+    // puddle ripples on the wet street
+    ctx.lineWidth = 1;
+    for (const r of ripples) {
+      ctx.strokeStyle = `rgba(150,240,220,${r.life * 0.22})`;
+      ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    // rolling mist
+    for (const m of mist) {
+      const y = m.y * groundY, off = (m.off + time * m.sp) % W;
+      for (const dx of [off - W, off]) {
+        const g = ctx.createRadialGradient(dx + W / 2, y, 0, dx + W / 2, y, W * 0.6);
+        g.addColorStop(0, `rgba(190,225,235,${m.a})`); g.addColorStop(1, "rgba(190,225,235,0)");
+        ctx.save(); ctx.translate(0, y); ctx.scale(1, 0.14); ctx.translate(0, -y);
+        ctx.fillStyle = g; ctx.fillRect(dx, y - W * 0.6, W, W * 1.2); ctx.restore();
+      }
+    }
+    // fireflies
+    ctx.globalCompositeOperation = "lighter";
+    for (const f of flies) {
+      const x = (f.x + Math.sin(time * f.sp + f.ph) * 40 + time * 6 * f.sp) % (W + 40) - 20;
+      const y = groundY * f.base + Math.sin(time * f.sp * 1.7 + f.ph) * 18;
+      const a = Math.max(0, Math.sin(time * 1.6 + f.ph * 3)) * 0.9;
+      if (a < 0.05) continue;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 9);
+      g.addColorStop(0, `rgba(255,236,160,${a})`); g.addColorStop(1, "rgba(255,200,120,0)");
+      ctx.fillStyle = g; ctx.fillRect(x - 9, y - 9, 18, 18);
+    }
+    ctx.globalCompositeOperation = "source-over";
     // street sheen
     const fl = ctx.createLinearGradient(0, G * CH, 0, H);
-    fl.addColorStop(0, "rgba(94,242,201,0.05)"); fl.addColorStop(1, "rgba(255,61,129,0.04)");
+    fl.addColorStop(0, "rgba(94,242,201,0.09)"); fl.addColorStop(0.5, "rgba(255,150,120,0.05)"); fl.addColorStop(1, "rgba(255,61,129,0.07)");
     ctx.fillStyle = fl; ctx.fillRect(0, (G + 1) * CH, W, H);
 
     // hero layer + its reflection
@@ -556,10 +649,10 @@ export function startDojo(canvas, ui = {}) {
     // flash when entering a gate
     if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.5})`; ctx.fillRect(0, 0, W, H); }
     // scanlines + vignette
-    ctx.fillStyle = "rgba(0,0,0,0.16)";
+    ctx.fillStyle = "rgba(0,0,0,0.07)";
     for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
-    const vg = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.3, W / 2, H * 0.55, Math.max(W, H) * 0.78);
-    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.7)");
+    const vg = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.8);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.5)");
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }

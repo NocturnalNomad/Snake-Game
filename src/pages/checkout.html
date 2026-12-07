@@ -1,0 +1,36 @@
+---
+title: Checkout
+nav: merch
+description: Checkout
+scripts: checkout
+---
+<section class="page-hero" style="padding-bottom:30px">
+  <div class="wrap">
+    <span class="eyebrow">Checkout</span>
+    <h1 class="h-display">Almost <em>yours.</em></h1>
+  </div>
+</section>
+<section class="section" style="padding-top:0">
+  <div class="wrap contact-grid">
+    <div>
+      <h2 class="section-title" style="font-size:24px">Your bag</h2>
+      <div id="co-items" class="co-items"></div>
+      <div class="co-total"><span>Total</span><b id="co-total">₹0</b></div>
+      <p class="muted" style="font-size:13px">Printed on demand and shipped across India. Shipping is included.</p>
+    </div>
+    <form class="card" id="co-form" novalidate>
+      <h2 class="section-title" style="font-size:24px;margin-top:0">Shipping</h2>
+      <div class="field"><label for="s-name">Full name</label><input id="s-name" name="name" required maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="s-phone">Mobile</label><input id="s-phone" name="phone" required maxlength="13" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div>
+      <div class="field"><label for="s-l1">Address</label><input id="s-l1" name="line1" required maxlength="160" autocomplete="address-line1"></div>
+      <div class="field"><label for="s-l2">Address line 2 (optional)</label><input id="s-l2" name="line2" maxlength="160" autocomplete="address-line2"></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label for="s-city">City</label><input id="s-city" name="city" required maxlength="60" autocomplete="address-level2"></div>
+        <div class="field"><label for="s-state">State</label><input id="s-state" name="state" required maxlength="60" autocomplete="address-level1"></div>
+      </div>
+      <div class="field"><label for="s-pin">PIN code</label><input id="s-pin" name="pincode" required maxlength="6" inputmode="numeric" autocomplete="postal-code"></div>
+      <button class="btn solid" type="submit" id="co-pay">Pay securely →</button>
+      <p class="form-note" id="co-note" role="status"></p>
+    </form>
+  </div>
+</section>

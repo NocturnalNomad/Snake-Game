@@ -60,3 +60,51 @@ document.querySelectorAll("[data-scramble]").forEach((el) => {
   el.addEventListener("mouseenter", () => scramble(el));
   el.addEventListener("focus", () => scramble(el));
 });
+
+// ---------- API + auth state ----------
+export async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch(path, {
+    method, credentials: "same-origin",
+    headers: body !== undefined ? { "Content-Type": "application/json" } : {},
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try { data = await res.json(); } catch {}
+  if (!res.ok) { const e = new Error(data?.message || "Something went wrong."); e.status = res.status; e.code = data?.error; throw e; }
+  return data;
+}
+
+export const loggedInHint = () => document.cookie.split(/;\s*/).includes("nn_li=1");
+export const me = loggedInHint() ? api("/api/me").then((d) => d.user).catch(() => null) : Promise.resolve(null);
+
+const authLink = document.querySelector("[data-auth]");
+if (authLink) {
+  const next = location.pathname.startsWith("/auth") ? "/account" : location.pathname;
+  authLink.href = `/auth/login?next=${encodeURIComponent(next)}`;
+  me.then((u) => {
+    if (!u) return;
+    authLink.href = u.isAdmin ? "/admin" : "/account";
+    authLink.textContent = u.isAdmin ? "Admin" : "Account";
+    authLink.classList.add("signed-in");
+    if (location.pathname === authLink.getAttribute("href")) authLink.setAttribute("aria-current", "page");
+  });
+}
+
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest?.("[data-logout]");
+  if (!btn) return;
+  btn.disabled = true;
+  try { await api("/auth/logout", { method: "POST" }); } catch {}
+  location.href = "/";
+});
+
+export const rupees = (paise) => paise == null ? "Price at drop" : "₹" + (paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+export const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+};

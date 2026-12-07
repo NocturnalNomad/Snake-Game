@@ -2,6 +2,7 @@
 title: Merch
 nav: merch
 description: Nocturnal Nomad merch: hoodies, tees, caps, stickers and posters. Drop 001 coming soon.
+scripts: merch
 ---
 <section class="page-hero">
   <div class="wrap">
@@ -13,11 +14,11 @@ description: Nocturnal Nomad merch: hoodies, tees, caps, stickers and posters. D
 </section>
 <section class="section" style="padding-top:0">
   <div class="wrap">
-    <div class="drop-banner reveal">
+    <div class="drop-banner reveal" data-drop-banner>
       <div><strong>Drop 001 · Store opening soon</strong><p style="margin:6px 0 0;color:var(--muted)">Checkout and order tracking go live with the store.</p></div>
       <button class="btn pink" type="button" aria-disabled="true" title="Available when the store opens">Notify me</button>
     </div>
-    <div class="grid cols-3">
+    <div class="grid cols-3" data-products>
       <article class="card product reveal">
         <div class="product-stage"><span class="badge">HERO PIECE</span>
 <pre aria-hidden="true">     ______
@@ -88,3 +89,4 @@ description: Nocturnal Nomad merch: hoodies, tees, caps, stickers and posters. D
     </div>
   </div>
 </section>
+<a class="bag-fab" href="/checkout" data-bag hidden aria-label="View bag">Bag <span data-bag-count>0</span></a>

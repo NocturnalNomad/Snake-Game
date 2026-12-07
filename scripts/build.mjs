@@ -62,18 +62,22 @@ for (const file of walk(join(SRC, "pages"))) {
     .replaceAll("{{description}}", esc(meta.description || "Akhil Kumar — robotics, embedded systems, drones and motorsport. Engineer by day, nomad by night."))
     .replaceAll("{{bodyClass}}", esc(meta.bodyClass || ""))
     .replaceAll("{{canonical}}", SITE + path)
-    .replaceAll("{{scripts}}", (meta.scripts || "").split(",").filter(Boolean)
-      .map((s) => `<script type="module" src="/js/${s.trim()}.js"></script>`).join("\n"))
+    .replaceAll("{{scripts}}", [
+      ...(meta.vendor || "").split(",").filter(Boolean).map((s) => `<script defer src="/js/vendor/${s.trim()}.min.js"></script>`),
+      ...(meta.scripts || "").split(",").filter(Boolean).map((s) => `<script type="module" src="/js/${s.trim()}.js"></script>`),
+    ].join("\n"))
     .replace("{{content}}", () => body)
     .replaceAll("{{year}}", String(new Date().getFullYear()));
   const dest = join(OUT, rel);
   mkdirSync(dirname(dest), { recursive: true });
   writeFileSync(dest, html);
-  if (!rel.startsWith("404")) sitemap.push(SITE + path);
+  const PRIVATE = ["404", "_shell", "admin", "account", "checkout"];
+  if (!PRIVATE.some((x) => rel.startsWith(x))) sitemap.push(SITE + path);
 }
 
+sitemap.push(SITE + "/blog/");
 writeFileSync(join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map((u) => `  <url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
-writeFileSync(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /account\nDisallow: /checkout\nDisallow: /api/\nDisallow: /auth/\nSitemap: ${SITE}/sitemap.xml\n`);
 if (!existsSync(join(OUT, "404.html"))) throw new Error("404.html missing");
 console.log(`built ${sitemap.length + 1} pages -> dist/`);
