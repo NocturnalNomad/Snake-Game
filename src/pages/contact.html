@@ -1,0 +1,32 @@
+---
+title: Contact
+nav: contact
+description: Get in touch with Akhil Kumar about collaborations, robotics, drones or anything else.
+scripts: contact
+---
+<section class="page-hero">
+  <div class="wrap">
+    <span class="kanji-bg" aria-hidden="true">信</span>
+    <span class="eyebrow reveal">Contact</span>
+    <h1 class="h-display reveal">Send a <em>signal.</em></h1>
+    <p class="lede reveal">Collaborations, internships, robotics questions, merch or just a hello. It goes straight to my inbox.</p>
+  </div>
+</section>
+<section class="section" style="padding-top:0">
+  <div class="wrap contact-grid">
+    <div class="reveal">
+      <div class="channel"><span>GitHub</span><a href="https://github.com/NocturnalNomad" target="_blank" rel="noopener">@NocturnalNomad ↗</a></div>
+      <div class="channel"><span>X / Twitter</span><a href="https://x.com/nocturnalnomad_" target="_blank" rel="noopener">@nocturnalnomad_ ↗</a></div>
+      <div class="channel"><span>Based in</span><span style="color:var(--text);letter-spacing:0;text-transform:none;font-size:14px">Chennai, India</span></div>
+    </div>
+    <form class="card reveal" id="contact-form" action="https://formspree.io/f/mnjgwrqy" method="POST" style="--d:.1s">
+      <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" required maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="120" autocomplete="email"></div>
+      <div class="field"><label for="f-subject">Subject</label><input id="f-subject" name="subject" maxlength="120"></div>
+      <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required maxlength="4000"></textarea></div>
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn solid" type="submit">Send message →</button>
+      <p class="form-note" id="form-note" role="status"></p>
+    </form>
+  </div>
+</section>
