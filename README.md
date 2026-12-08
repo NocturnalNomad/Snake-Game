@@ -1,47 +1,26 @@
-# Nocturnal Nomad — Game Hub
+# nocturnalnomad.me
 
-A browser-based game platform with cyberpunk/neon UI.
+Personal site of Akhil Kumar (Nocturnal Nomad): an ASCII samurai you can play, a logo reveal, resume, projects, blog, merch and the original arcade.
 
-## 🎮 Live Games
-- **Hungry Snake** — `games/snake.html`
-- **Tetris** — `games/tetris.html`
-- **2048** — `games/2048.html`
+Runs on **Cloudflare Workers**. It serves static assets today; Workers + D1 + R2 will add login, the blog editor and the shop next.
 
-## 📁 Structure
+## Structure
 ```
-nocturnal-nomad/
-├── index.html          ← Game hub homepage
-├── projects.html       ← Portfolio page
-├── contact.html        ← Feedback / contact form
-├── CNAME               ← Custom domain config
-├── css/
-│   └── style.css       ← Global cyberpunk theme
-└── games/
-    ├── snake.html
-    ├── tetris.html
-    └── 2048.html
+src/pages/         page bodies with a small front-matter block (title, nav, scripts…)
+src/partials/      layout, header, footer
+src/static/        css, js, images, arcade games, _headers (security headers)
+scripts/build.mjs  zero-dependency build → dist/
+wrangler.jsonc     Cloudflare Worker config
 ```
 
-## 🚀 Deployment (GitHub Pages)
+## Key scripts
+- `js/intro.js`: logo reveal (glyph storm → ASCII → glitch → title). Replay it with `/?intro`.
+- `js/samurai.js`: the interactive ASCII street on the home page.
+- `js/death.js`: the 404 page.
 
-1. Push all files to your GitHub repo (main branch)
-2. Go to **Settings → Pages → Deploy from branch → main → / (root)**
-3. Your site is live at `https://username.github.io/repo-name`
-
-## 🌐 Custom Domain (nocturnalnomad.me)
-
-DNS records to add in **Cloudflare**:
-
-| Type  | Name | Value                   |
-|-------|------|-------------------------|
-| A     | @    | 185.199.108.153         |
-| A     | @    | 185.199.109.153         |
-| A     | @    | 185.199.110.153         |
-| A     | @    | 185.199.111.153         |
-| CNAME | www  | yourusername.github.io  |
-
-Then in GitHub: **Settings → Pages → Custom Domain** → enter `nocturnalnomad.me` → Enable HTTPS.
-
-## 📩 Feedback Form
-Using Formspree: `https://formspree.io/f/mnjgwrqy`
-Submissions go directly to your email.
+## Develop
+```
+npm install
+npm run dev      # build + wrangler dev
+npm run deploy   # build + deploy to Cloudflare
+```

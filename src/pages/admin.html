@@ -1,0 +1,91 @@
+---
+title: Admin
+description: Admin
+bodyClass: admin
+scripts: admin
+---
+<section class="page-hero" style="padding-bottom:20px">
+  <div class="wrap">
+    <span class="eyebrow">Admin · 管理</span>
+    <h1 class="h-display" style="font-size:clamp(40px,6vw,72px)">Control room.</h1>
+    <div class="stats admin-stats" id="stats">
+      <div><b data-k="posts">–</b><span>Published posts</span></div>
+      <div><b data-k="orders">–</b><span>Orders</span></div>
+      <div><b data-k="revenue">–</b><span>Revenue</span></div>
+      <div><b data-k="users">–</b><span>Accounts</span></div>
+    </div>
+    <p class="form-note" id="pay-state"></p>
+  </div>
+</section>
+<section class="section" style="padding-top:10px">
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="posts">Blog</button>
+      <button role="tab" aria-selected="false" data-tab="products">Products</button>
+      <button role="tab" aria-selected="false" data-tab="orders">Orders</button>
+      <button class="btn" type="button" data-logout style="margin-left:auto;padding:10px 16px">Sign out</button>
+    </div>
+
+    <div class="tab-panel" data-panel="posts">
+      <div class="admin-split">
+        <div>
+          <button class="btn solid" type="button" id="new-post">+ New post</button>
+          <ul class="admin-list" id="post-list"></ul>
+        </div>
+        <form class="card editor" id="post-form" hidden>
+          <input type="hidden" name="id">
+          <div class="field"><label for="p-title">Title</label><input id="p-title" name="title" required maxlength="160"></div>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+            <div class="field"><label for="p-slug">Slug (URL)</label><input id="p-slug" name="slug" maxlength="80" placeholder="auto from title"></div>
+            <div class="field"><label for="p-tags">Tags (comma separated)</label><input id="p-tags" name="tags" maxlength="200"></div>
+          </div>
+          <div class="field"><label for="p-excerpt">Excerpt</label><input id="p-excerpt" name="excerpt" maxlength="300"></div>
+          <div class="field"><label for="p-cover">Cover image URL (https)</label><input id="p-cover" name="cover_url" maxlength="1000" placeholder="https://…"></div>
+          <div class="md-tabs"><button type="button" class="on" data-md="write">Write</button><button type="button" data-md="preview">Preview</button></div>
+          <div class="field"><textarea id="p-body" name="body_md" maxlength="100000" placeholder="Write in Markdown: # heading, **bold**, *italic*, [link](https://…), ![image](https://…), - lists, > quotes, ``` code"></textarea>
+            <div class="prose md-preview" id="p-preview" hidden></div></div>
+          <div class="editor-actions">
+            <select name="status" aria-label="Status"><option value="draft">Draft</option><option value="published">Published</option></select>
+            <button class="btn solid" type="submit">Save</button>
+            <a class="btn" id="p-view" href="#" target="_blank" hidden>View ↗</a>
+            <button class="btn pink" type="button" id="p-delete" hidden>Delete</button>
+          </div>
+          <p class="form-note" id="p-note" role="status"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="products" hidden>
+      <div class="admin-split">
+        <div>
+          <button class="btn solid" type="button" id="new-product">+ New product</button>
+          <ul class="admin-list" id="product-list"></ul>
+        </div>
+        <form class="card editor" id="product-form" hidden>
+          <input type="hidden" name="id">
+          <div class="field"><label for="m-name">Name</label><input id="m-name" name="name" required maxlength="100"></div>
+          <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:12px">
+            <div class="field"><label for="m-price">Price ₹ (empty = at drop)</label><input id="m-price" name="price" inputmode="decimal"></div>
+            <div class="field"><label for="m-sizes">Sizes</label><input id="m-sizes" name="sizes" placeholder="S,M,L,XL"></div>
+            <div class="field"><label for="m-sort">Sort</label><input id="m-sort" name="sort" inputmode="numeric" value="0"></div>
+          </div>
+          <div class="field"><label for="m-desc">Description</label><input id="m-desc" name="description" maxlength="600"></div>
+          <div class="grid" style="grid-template-columns:2fr 1fr;gap:12px">
+            <div class="field"><label for="m-img">Image URL (https, optional)</label><input id="m-img" name="image_url" maxlength="1000"></div>
+            <div class="field"><label for="m-badge">Badge</label><input id="m-badge" name="badge" maxlength="24"></div>
+          </div>
+          <div class="field"><label for="m-ascii">ASCII art (shown when there's no image)</label><textarea id="m-ascii" name="ascii" maxlength="1200" class="mono" style="min-height:140px"></textarea></div>
+          <div class="editor-actions">
+            <select name="status" aria-label="Status"><option value="preview">Preview (not buyable)</option><option value="active">Active (buyable)</option><option value="soldout">Sold out</option><option value="hidden">Hidden</option></select>
+            <button class="btn solid" type="submit">Save</button>
+          </div>
+          <p class="form-note" id="m-note" role="status"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="orders" hidden>
+      <div id="order-admin" class="order-list"><p class="muted">Loading…</p></div>
+    </div>
+  </div>
+</section>

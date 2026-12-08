@@ -1,0 +1,78 @@
+---
+nav: home
+bodyClass: home
+scripts: home
+---
+<section class="dojo" aria-label="Interactive ASCII samurai">
+  <canvas id="dojo" aria-label="A hooded ronin standing in a rainy neon street. Use the arrow keys to move, up to jump and click to slash. Walk into a gate to open a section."></canvas>
+  <div class="dojo-ui">
+    <div class="dojo-title">
+      <span class="eyebrow">Akhil Kumar · 夜旅人</span>
+      <h1><span>Nocturnal</span><span class="outline">Nomad.</span></h1>
+      <p>Robotics, drones, embedded systems and motorsport. Walk the street and step through a gate.</p>
+    </div>
+    <div class="score" aria-live="polite">Petals cut<b id="cut-count">000</b></div>
+    <div class="hud">
+      <span class="keys"><kbd>←</kbd><kbd>→</kbd>move</span>
+      <span class="keys"><kbd>↑</kbd>jump ×2</span>
+      <span class="keys"><kbd>click</kbd>slash</span>
+      <span class="keys"><kbd>shift</kbd>dash</span>
+      <span class="keys"><kbd>E</kbd>enter gate</span>
+    </div>
+    <div class="touch" aria-hidden="true">
+      <div><button data-k="left" type="button">◀</button><button data-k="right" type="button">▶</button></div>
+      <div><button data-k="enter" type="button">⏎</button><button data-k="jump" type="button">▲</button><button class="atk" data-k="slash" type="button">⚔</button></div>
+    </div>
+    <a class="scroll-cue" href="#who">SCROLL</a>
+  </div>
+</section>
+
+<section class="section" id="who">
+  <div class="wrap intro-strip">
+    <div class="reveal">
+      <span class="eyebrow">Who walks at night</span>
+      <h2 class="section-title">I build machines that move: robots, drones and race cars.</h2>
+      <p class="lede">I'm Akhil, an Electronics Engineering student specialising in VLSI Design &amp; Technology at VIT Chennai. I chair the Robotics Club, build with Zuura Formula Racing, and spend most nights somewhere between a soldering iron and a flight controller.</p>
+      <div class="stats">
+        <div><b>3+</b><span>National techfests</span></div>
+        <div><b>FSAE</b><span>Formula student team</span></div>
+        <div><b>Chair</b><span>Robotics Club</span></div>
+      </div>
+      <p style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn" href="/about">Read the resume</a>
+        <a class="btn pink" href="/projects">See projects</a>
+      </p>
+    </div>
+    <figure class="portrait reveal" style="--d:.15s;margin:0">
+      <img src="/img/nomad-512.webp" alt="The Nocturnal Nomad: a hooded ninja with glowing eyes crouching in a neon-lit rainy street" width="512" height="512" loading="lazy">
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <span class="eyebrow reveal">Selected work</span>
+    <h2 class="section-title reveal">Recent builds</h2>
+    <div class="grid cols-3">
+      <a class="card feature reveal" href="/projects#swarm">
+        <span class="num">01 / CAPSTONE</span>
+        <h3>Swarm UAV interception</h3>
+        <p>A decentralised drone swarm that intercepts rogue UAVs without weapons, designed simulation-first with a custom 5" FPV build as the hardware proof.</p>
+        <div class="tags"><span class="tag">Swarm</span><span class="tag">Betaflight</span><span class="tag">FPV</span></div>
+      </a>
+      <a class="card feature reveal" style="--d:.1s" href="/projects#fsae">
+        <span class="num">02 / MOTORSPORT</span>
+        <h3>FSAE chassis × ER-6n</h3>
+        <p>Reworking a Formula-style chassis to take a Kawasaki 649 cc parallel twin: hardpoints, suspension geometry and engine mounts.</p>
+        <div class="tags"><span class="tag">SolidWorks</span><span class="tag">Chassis</span><span class="tag">ZFR</span></div>
+      </a>
+      <a class="card feature reveal" style="--d:.2s" href="/projects#rover">
+        <span class="num">03 / ROBOTICS</span>
+        <h3>Autonomous agri rover</h3>
+        <p>An autonomous agricultural rover, backed with seed funding from APSI Technologies.</p>
+        <div class="tags"><span class="tag">ROS2</span><span class="tag">Autonomy</span><span class="tag">Field robotics</span></div>
+      </a>
+    </div>
+    <p class="reveal" style="margin-top:30px"><a class="arrow-link" href="/projects">All projects</a></p>
+  </div>
+</section>
