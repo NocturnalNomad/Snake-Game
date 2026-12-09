@@ -216,10 +216,12 @@ export function playIntro() {
         // Title decode
         if (t > 3.2) {
           const p = Math.min(1, (t - 3.2) / 0.9);
-          const size = Math.min(W * 0.085, 64);
+          let size = Math.min(W * 0.085, 64);
+          ctx.font = `800 ${size}px Syne, sans-serif`;
+          const tw = ctx.measureText(title).width;
+          if (tw > W * 0.9) { size *= (W * 0.9) / tw; ctx.font = `800 ${size}px Syne, sans-serif`; }
           const ty = Math.min(H - size * 2.2, oy + D + size * 0.5);
           ctx.textAlign = "center"; ctx.textBaseline = "top";
-          ctx.font = `800 ${size}px Syne, sans-serif`;
           let s = "";
           for (let i = 0; i < title.length; i++) s += title[i] === " " || i / title.length < p ? title[i] : NOISE[(Math.random() * 20) | 0];
           ctx.shadowColor = "rgba(94,242,201,0.6)"; ctx.shadowBlur = 24;
